@@ -1,9 +1,11 @@
 package store
 
 import (
-	"database/sql"
-	"fmt"
-	"time"
+    "database/sql"
+    "fmt"
+    "time"
+
+    _ "github.com/mattn/go-sqlite3" 
 )
 
 // Task represents a task row in the database.
@@ -58,7 +60,7 @@ func (s *TaskStore) migrate() error {
 			retry_count   INTEGER DEFAULT 0,
 			status        TEXT DEFAULT 'pending',
 			created_at    DATETIME DEFAULT CURRENT_TIMESTAMP
-		)
+		);
 
 
 		CREATE TABLE IF NOT EXISTS results (
@@ -100,7 +102,7 @@ func (s *TaskStore) NextTask(queue string) (*Task, error){
 	}
 
 	_, err = s.db.Exec(`
-		UPDATE tasks SET status = 'running' WHERE id = ?
+		UPDATE tasks SET status = 'running' WHERE id = ? 
 	`, t.ID)
 
 	return t, err
@@ -124,7 +126,7 @@ func (s *TaskStore) SaveResult(r *Result) error {
 	}
 
 	_, err = s.db.Exec(`
-		UPDATE tasks SET status = ? WHERE id = ?
+		UPDATE tasks SET status = ? WHERE id = ?;
 	`, status, r.TaskID)
 
 	return err
@@ -144,7 +146,7 @@ func (s *TaskStore) RequeueTask(taskID string) error {
 func (s *TaskStore) CreateTask(t *Task) error {
 	_, err := s.db.Exec(`
 		INSERT INTO tasks (id, function_name, input, queue, max_retries, created_at)
-		VALUES (?, ?, ?, ?, ?, ?)
+		VALUES (?, ?, ?, ?, ?, ?);
 	`, t.ID, t.FunctionName, t.Input, t.Queue, t.MaxRetries, t.CreatedAt)
 	return err
 }

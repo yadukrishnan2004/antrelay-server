@@ -42,7 +42,7 @@ func (h *TaskHandler) CreateTask(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("task created", "task_id", t.ID, "function", t.FunctionName, "queue",queue)
-	writeError(w, http.StatusCreated, t)
+	writeJSON(w, http.StatusCreated, t)
 }
 
 
